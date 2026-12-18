@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>The Tower — Farming Coins &amp; Cells Report</title>
+<style>
+  :root { --bg:#0b1120; --card:#111827; --card2:#162033; --border:#24324a; --text:#e5e7eb; --muted:#94a3b8; --accent:#38bdf8; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+  .wrap { max-width:1440px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:20px; }
+  h1 { margin:0; font-size:1.6rem; color:#f8fafc; }
+  h2 { margin:0 0 8px; font-size:1.2rem; color:#f8fafc; }
+  .muted { color:var(--muted); font-size:0.88rem; margin:4px 0 0; }
+  .pill { display:inline-block; padding:6px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; }
+  .pill.live { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
+  .pill.done { background:rgba(52,211,153,0.16); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { background:linear-gradient(145deg,#111c33,#162033); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .kpi-lbl { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+  .kpi-val { font-size:1.35rem; font-weight:800; color:#f8fafc; margin:6px 0 4px; }
+  .kpi-sub { font-size:0.8rem; color:var(--muted); }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
+  .btn { background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+  .btn:hover, .btn.active { border-color:var(--accent); color:#7dd3fc; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+  th, td { padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
+  tr.base-row { background:rgba(56,189,248,0.08); }
+  tr:hover { background:rgba(255,255,255,0.03); }
+  .subnote { font-size:0.75rem; color:var(--muted); margin-top:3px; line-height:1.35; }
+  .pos { color:var(--green); font-weight:700; }
+  .neg { color:var(--red); font-weight:700; }
+  .neu { color:var(--muted); }
+  .roi { font-size:0.8rem; white-space:nowrap; color:#cbd5e1; }
+  .badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:0.74rem; font-weight:700; white-space:nowrap; }
+  .badge.pass { background:rgba(52,211,153,0.16); color:#6ee7b7; border:1px solid rgba(52,211,153,0.35); }
+  .badge.pass-hi { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); }
+  .badge.warn { background:rgba(251,191,36,0.16); color:#fcd34d; border:1px solid rgba(251,191,36,0.35); }
+  .err-panel { border-color:rgba(248,113,113,0.45); }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🌾 The Tower — Farming Coins &amp; Cells Simulator Report</h1>
+      <p class="muted">Save: 12/18 (`farm` preset, Auto-Pick seeded perks, paired RNG seeds, In-Run Upgrades ON) · Hard KPI Floor: ≥ 1.075M Cells/day (3×5x + 2×4x labs)</p>
+    </div>
+    <div><span class="pill done">✅ BATCH COMPLETE: 21 OK / 21 total · Local 120/60 FPS ($0.00 Cloud)</span></div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-lbl">Baseline (T14 PC Main 120 FPS)</div>
+      <div class="kpi-val">408.77 T/hr</div>
+      <div class="kpi-sub">52,886 Cells/hr (1.27M/day) · W7,502</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Top Coins / Hour (120 FPS)</div>
+      <div class="kpi-val">689.59 T/hr</div>
+      <div class="kpi-sub">MVN T14 (75.0s Exact Sync): GT 110s / DW 120s + 75s GB/Summon</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Top Cells / Hour (120 FPS)</div>
+      <div class="kpi-val">85,382 /hr</div>
+      <div class="kpi-sub">1,000 St: Enemy Balance Mastery Lv 9 (+60% Double Elites)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Cloud Spend (Dec MTD)</div>
+      <div class="kpi-val">$2.30 / $10.00</div>
+      <div class="kpi-sub">This farming batch: $0.00 (100% Local) · $7.70 left</div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>📊 120 FPS Farming Matrix — Ranked Investments &amp; MVN / Tier Comparisons</h2>
+    <div class="controls">
+      <button class="btn active" onclick="sortTable('coins', this)">Sort: Coins/hr ↓</button>
+      <button class="btn" onclick="sortTable('cells', this)">Sort: Cells/hr ↓</button>
+      <button class="btn" onclick="sortTable('wave', this)">Sort: Waves ↓</button>
+      <button class="btn" onclick="sortTable('stones', this)">Sort: Stone Cost ↑</button>
+    </div>
+    <div class="table-wrap">
+      <table id="farm-table">
+        <thead>
+          <tr>
+            <th>Investment / Setup</th>
+            <th>Tier</th>
+            <th>CF</th>
+            <th>Stones</th>
+            <th>Coins / Hr</th>
+            <th>Cells / Hr &amp; Day</th>
+            <th>Lab Floor</th>
+            <th>Waves (Hrs)</th>
+            <th>Rerolls</th>
+            <th>ROI / 100 St</th>
+            <th>Killed By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class='' data-coins='689.59' data-cells='54014.0' data-wave='4955.0' data-stones='2282'><td><b>MVN T14 (75.0s Exact Sync): GT 110s / DW 120s + 75s GB/Summon</b><div class='subnote'>Post-Auto-Restart MVN · MVN Plan milestone: GT 150s-&gt;110s (Lv 19), DW 150s-&gt;120s (Lv 18) -&gt; exact 75.00s MVN sync matching 75s GB &amp; Summon!</div></td><td>T14</td><td>ON</td><td>2,282</td><td><b>689.59 T/hr</b><div class='subnote'><span class="pos">+68.7%</span></div></td><td><b>54,014 /hr</b><div class='subnote'>1.30M/day · <span class="pos">+2.1%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>4,955<div class='subnote'>4955–4955 (4.49h)</div></td><td>5,787/hr</td><td class='roi'>+3.01% C / +0.09% Cl</td><td>Basic (Melee) ×1</td></tr><tr class='' data-coins='555.21' data-cells='53174.0' data-wave='7510.0' data-stones='750'><td><b>750 St: Extra Orb Mastery Lv 9 (1.40x Orb Coins)</b><div class='subnote'>Immediate Econ (Stones) · Unlock Extra Orb Mastery + max Mastery Lab Lv 9 (already equipped in farm card preset).</div></td><td>T14</td><td>OFF</td><td>750</td><td><b>555.21 T/hr</b><div class='subnote'><span class="pos">+35.8%</span></div></td><td><b>53,174 /hr</b><div class='subnote'>1.28M/day · <span class="pos">+0.5%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>7,440/hr</td><td class='roi'>+4.78% C / +0.07% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='534.07' data-cells='53174.0' data-wave='7510.0' data-stones='1250'><td><b>1,250 St: Coins Mastery Lv 9 (1.30x Coins)</b><div class='subnote'>Immediate Econ (Stones) · Unlock Coins Mastery + max Lab Lv 9 (1.30x all coin income).</div></td><td>T14</td><td>OFF</td><td>1,250</td><td><b>534.07 T/hr</b><div class='subnote'><span class="pos">+30.7%</span></div></td><td><b>53,174 /hr</b><div class='subnote'>1.28M/day · <span class="pos">+0.5%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>7,440/hr</td><td class='roi'>+2.45% C / +0.04% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='483.53' data-cells='65514.0' data-wave='8497.0' data-stones='1000'><td><b>1,000 St: Wave Skip Mastery Lv 9</b><div class='subnote'>Immediate Econ (Stones) · Unlock Wave Skip Mastery + max Lab Lv 9 (boosts double/multi wave skips -&gt; Coins/hr &amp; Cells/hr).</div></td><td>T14</td><td>OFF</td><td>1,000</td><td><b>483.53 T/hr</b><div class='subnote'><span class="pos">+18.3%</span></div></td><td><b>65,514 /hr</b><div class='subnote'>1.57M/day · <span class="pos">+23.9%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>8,497<div class='subnote'>8497–8497 (7.59h)</div></td><td>7,157/hr</td><td class='roi'>+1.83% C / +2.39% Cl</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='446.18' data-cells='53519.0' data-wave='7510.0' data-stones='1000'><td><b>1,000 St: Gen Assist Unlock (IT Main + BHD Epic Assist)</b><div class='subnote'>Dual Tourny+Farm (Stones) · Dual-purpose unlock (PF+GComp in Legends, IT Main + BHD Epic Assist in Farming: +3% CPK/FreeUp while keeping 75s sync).</div></td><td>T14</td><td>OFF</td><td>1,000</td><td><b>446.18 T/hr</b><div class='subnote'><span class="pos">+9.2%</span></div></td><td><b>53,519 /hr</b><div class='subnote'>1.28M/day · <span class="pos">+1.2%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>6,938/hr</td><td class='roi'>+0.92% C / +0.12% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='441.82' data-cells='51218.0' data-wave='6769.0' data-stones='0'><td><b>0 St Swap: Singularity Harness Anc (vs Infinity Threshold)</b><div class='subnote'>0-Stone Tuning · Free Generator swap: Singularity Harness Anc (+15m Bot Range, sync-safe) vs Infinity Threshold Anc.</div></td><td>T14</td><td>OFF</td><td>0</td><td><b>441.82 T/hr</b><div class='subnote'><span class="pos">+8.1%</span></div></td><td><b>51,218 /hr</b><div class='subnote'>1.23M/day · <span class="neg">-3.2%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>6,769<div class='subnote'>6769–6769 (6.7h)</div></td><td>7,332/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='439.24' data-cells='53897.0' data-wave='7510.0' data-stones='850'><td><b>850 St: Death Wave Quantity +1 (Lv 2-&gt;3, 6-&gt;7 Waves)</b><div class='subnote'>Immediate Econ (Stones) · Upgrade DW Quantity Lv 2-&gt;3 (850 St): adds +1 Effect Wave for both Cells Bonus &amp; Coin Bonus tagging.</div></td><td>T14</td><td>OFF</td><td>850</td><td><b>439.24 T/hr</b><div class='subnote'><span class="pos">+7.5%</span></div></td><td><b>53,897 /hr</b><div class='subnote'>1.29M/day · <span class="pos">+1.9%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>7,051/hr</td><td class='roi'>+0.88% C / +0.22% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='432.55' data-cells='53919.0' data-wave='7510.0' data-stones='548'><td><b>548 St: GT/DW 150s-&gt;140s + 70s GB &amp; Summon Sync</b><div class='subnote'>Immediate Econ (Stones) · GT CD 15-&gt;16 (284 St), DW CD 15-&gt;16 (264 St), GB CD 75s-&gt;70s (+1 medal 540, +2 labs 12-&gt;14), Summon CD Lv 65-&gt;70 (70s floor).</div></td><td>T14</td><td>OFF</td><td>548</td><td><b>432.55 T/hr</b><div class='subnote'><span class="pos">+5.8%</span></div></td><td><b>53,919 /hr</b><div class='subnote'>1.29M/day · <span class="pos">+2.0%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>6,886/hr</td><td class='roi'>+1.06% C / +0.36% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='430.89' data-cells='85382.0' data-wave='7510.0' data-stones='1000'><td><b>1,000 St: Enemy Balance Mastery Lv 9 (+60% Double Elites)</b><div class='subnote'>Immediate Econ (Stones) · Unlock Enemy Balance Mastery + max Lab Lv 9 (+60% chance for double Elites -&gt; prime Cells/hr engine).</div></td><td>T14</td><td>OFF</td><td>1,000</td><td><b>430.89 T/hr</b><div class='subnote'><span class="pos">+5.4%</span></div></td><td><b>85,382 /hr</b><div class='subnote'>2.05M/day · <span class="pos">+61.4%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>7,510<div class='subnote'>7510–7510 (7.59h)</div></td><td>10,304/hr</td><td class='roi'>+0.54% C / +6.14% Cl</td><td>Overcharge Bolt ×1</td></tr><tr class='' data-coins='430.35' data-cells='59693.0' data-wave='8498.0' data-stones='0'><td><b>0 St Toggle: T14 PC Main with Chrono Field ON</b><div class='subnote'>0-Stone Tuning · Free toggle test: does turning pCF ON extend waves enough to offset slower enemy kill rate on Coins/hr &amp; Cells/hr?</div></td><td>T14</td><td>ON</td><td>0</td><td><b>430.35 T/hr</b><div class='subnote'><span class="pos">+5.3%</span></div></td><td><b>59,693 /hr</b><div class='subnote'>1.43M/day · <span class="pos">+12.9%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>8,498<div class='subnote'>8498–8498 (8.79h)</div></td><td>7,125/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='base-row' data-coins='408.77' data-cells='52886.0' data-wave='7502.0' data-stones='0'><td><b>Baseline: T14 PC Main (150s / 75s Sync, IT Anc, CF OFF)</b><div class='subnote'>Baseline · Current 12_18 farm preset: AS Anc, OA Anc 2*, IT Anc, PC Anc 4* + Om Chip Assist, GT/DW 150s, GB/Summon 75s, CF OFF.</div></td><td>T14</td><td>OFF</td><td>0</td><td><b>408.77 T/hr</b><div class='subnote'><span class="neu">0.0%</span></div></td><td><b>52,886 /hr</b><div class='subnote'>1.27M/day · <span class="neu">0.0%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,502<div class='subnote'>7499–7510 (7.59h)</div></td><td>7,225/hr</td><td class='roi'>0 St</td><td>Overcharge Bolt ×1, Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='352.81' data-cells='47142.0' data-wave='4497.0' data-stones='548'><td><b>MVN T14 (92s, CF ON): MVN Main + PC Epic Assist + IT</b><div class='subnote'>Post-Auto-Restart MVN · MVN Anc 2* Main + PC Anc 4* Epic Assist, GT/DW 140s (92s MVN sync), IT Anc, CF ON.</div></td><td>T14</td><td>ON</td><td>548</td><td><b>352.81 T/hr</b><div class='subnote'><span class="neg">-13.7%</span></div></td><td><b>47,142 /hr</b><div class='subnote'>1.13M/day · <span class="neg">-10.9%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>4,497<div class='subnote'>4497–4497 (3.86h)</div></td><td>5,852/hr</td><td class='roi'>-2.50% C / -1.98% Cl</td><td>Ranged (Projectile) ×1</td></tr><tr class='' data-coins='333.24' data-cells='43872.0' data-wave='4496.0' data-stones='548'><td><b>MVN T14 (92s, CF OFF): MVN Main + PC Epic Assist + IT</b><div class='subnote'>Post-Auto-Restart MVN · MVN Anc 2* Main + PC Anc 4* Epic Assist, GT/DW 140s (92s MVN sync), GB/Summon 70s, IT Anc, CF OFF.</div></td><td>T14</td><td>OFF</td><td>548</td><td><b>333.24 T/hr</b><div class='subnote'><span class="neg">-18.5%</span></div></td><td><b>43,872 /hr</b><div class='subnote'>1.05M/day · <span class="neg">-17.0%</span></div></td><td><span class="badge warn">⚠ Below 3×5x</span></td><td>4,496<div class='subnote'>4496–4496 (3.86h)</div></td><td>5,261/hr</td><td class='roi'>-3.37% C / -3.11% Cl</td><td>Ranged (Projectile) ×1</td></tr><tr class='' data-coins='304.38' data-cells='57014.0' data-wave='5257.0' data-stones='0'><td><b>Tier 15 Baseline: Current PC Main (150s / 75s Sync, CF OFF)</b><div class='subnote'>Tier Comparison (T13/T15) · 0-Stone Tier check: does current PC Main setup with IS# Lv 9 earn more Coins/hr or Cells/hr on T15 vs T14?</div></td><td>T15</td><td>OFF</td><td>0</td><td><b>304.38 T/hr</b><div class='subnote'><span class="neg">-25.5%</span></div></td><td><b>57,014 /hr</b><div class='subnote'>1.37M/day · <span class="pos">+7.8%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>5,257<div class='subnote'>5257–5257 (4.87h)</div></td><td>7,095/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='261.46' data-cells='55068.0' data-wave='3383.0' data-stones='548'><td><b>MVN T15 (92s, CF ON): MVN Main + PC Epic Assist + IT</b><div class='subnote'>Tier Comparison (T13/T15) · Tier 15 comparison with MVN Anc 2* Main (92s) + PC Epic Assist + IT Anc + CF ON.</div></td><td>T15</td><td>ON</td><td>548</td><td><b>261.46 T/hr</b><div class='subnote'><span class="neg">-36.0%</span></div></td><td><b>55,068 /hr</b><div class='subnote'>1.32M/day · <span class="pos">+4.1%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>3,383<div class='subnote'>3383–3383 (2.36h)</div></td><td>6,080/hr</td><td class='roi'>-6.58% C / +0.75% Cl</td><td>Ranged (Projectile) ×1</td></tr><tr class='' data-coins='193.98' data-cells='36815.0' data-wave='7080.0' data-stones='548'><td><b>MVN T13 (92s, CF OFF): Longer Run Cell/Coin Check</b><div class='subnote'>Tier Comparison (T13/T15) · Tier 13 comparison with MVN Anc 2* Main (92s) + PC Epic Assist + IT Anc + CF OFF.</div></td><td>T13</td><td>OFF</td><td>548</td><td><b>193.98 T/hr</b><div class='subnote'><span class="neg">-52.5%</span></div></td><td><b>36,815 /hr</b><div class='subnote'>0.88M/day · <span class="neg">-30.4%</span></div></td><td><span class="badge warn">⚠ Below 3×5x</span></td><td>7,080<div class='subnote'>7080–7080 (7.07h)</div></td><td>5,964/hr</td><td class='roi'>-9.59% C / -5.55% Cl</td><td>Ranged (Projectile) ×1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  
+        <section class="panel">
+          <h2>🔥 Kindle Fire 60 FPS vs. Googlebook 120 FPS Farming Impact</h2>
+          <p class="muted">Direct paired-seed comparison (`startSeed=1`, identical RNG) measuring whether farming on a 60 FPS Kindle Fire causes a meaningful Coins/hr or Cells/hr drop vs. 120 FPS.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Setup (60 FPS)</th><th>Tier</th><th>Coins/hr (vs 120 FPS)</th><th>Cells/hr (vs 120 FPS)</th><th>3×5x Floor</th><th>Waves (vs 120)</th><th>120 FPS Reference</th></tr>
+              </thead>
+              <tbody><tr><td><b>MVN T14 (75.0s Exact Sync): GT 110s / DW 120s + 75s GB/Summon [60 FPS]</b></td><td>T14</td><td><b>703.59 T/hr</b> (<span class="pos">+2.0%</span>)</td><td><b>55,311 /hr</b> (<span class="pos">+2.4%</span>)<div class='subnote'>1.33M/day</div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>W5,097 (+142W)</td><td class='subnote'>689.59 T/hr · 54,014 Cl/hr · W4,955</td></tr><tr><td><b>750 St: Extra Orb Mastery Lv 9 (1.40x Orb Coins) [60 FPS]</b></td><td>T14</td><td><b>525.19 T/hr</b> (<span class="neg">-5.4%</span>)</td><td><b>51,288 /hr</b> (<span class="neg">-3.5%</span>)<div class='subnote'>1.23M/day</div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>W7,510 (+0W)</td><td class='subnote'>555.21 T/hr · 53,174 Cl/hr · W7,510</td></tr><tr><td><b>1,000 St: Enemy Balance Mastery Lv 9 (+60% Double Elites) [60 FPS]</b></td><td>T14</td><td><b>420.20 T/hr</b> (<span class="neg">-2.5%</span>)</td><td><b>81,439 /hr</b> (<span class="neg">-4.6%</span>)<div class='subnote'>1.95M/day</div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>W7,510 (+0W)</td><td class='subnote'>430.89 T/hr · 85,382 Cl/hr · W7,510</td></tr><tr><td><b>0 St Toggle: T14 PC Main with Chrono Field ON [60 FPS]</b></td><td>T14</td><td><b>405.59 T/hr</b> (<span class="neg">-5.8%</span>)</td><td><b>56,121 /hr</b> (<span class="neg">-6.0%</span>)<div class='subnote'>1.35M/day</div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>W8,499 (+1W)</td><td class='subnote'>430.35 T/hr · 59,693 Cl/hr · W8,498</td></tr><tr><td><b>Baseline: T14 PC Main (150s / 75s Sync, IT Anc, CF OFF) [60 FPS]</b></td><td>T14</td><td><b>390.04 T/hr</b> (<span class="neg">-4.6%</span>)</td><td><b>51,288 /hr</b> (<span class="neg">-3.0%</span>)<div class='subnote'>1.23M/day</div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>W7,510 (+8W)</td><td class='subnote'>408.77 T/hr · 52,886 Cl/hr · W7,502</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        
+  
+
+  <footer>Updated Dec 18, 2026 08:33:09 PM · Generated by mytower.app headless local runner (120 FPS &amp; 60 FPS)</footer>
+</div>
+<script>
+function sortTable(key, btn) {
+  document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const tbody = document.querySelector('#farm-table tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr[data-coins]'));
+  rows.sort((a, b) => {
+    const va = parseFloat(a.dataset[key] || 0);
+    const vb = parseFloat(b.dataset[key] || 0);
+    return key === 'stones' ? va - vb : vb - va;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+</script>
+</body>
+</html>
