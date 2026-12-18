@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tower — Resource Spending Planner (McBeefyEggThing)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card2: #162033;
+    --border: #24324a;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --na: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 60px; }
+  header {
+    background: linear-gradient(135deg, #111c33 0%, #172542 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .header-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.55rem; color: #f8fafc; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin: 0; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn-link, .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    text-decoration: none; border: 1px solid var(--border); background: rgba(56,189,248,0.1); color: #bae6fd;
+  }
+  .btn-link:hover { background: rgba(56,189,248,0.22); }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid rgba(148,163,184,0.18); font-size: 0.82rem; color: var(--muted);
+  }
+  .meta-chip { background: rgba(15,23,42,0.7); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; }
+  .meta-chip b { color: #f1f5f9; }
+
+  /* Currency Selector Bar */
+  .currency-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+  }
+  .cur-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 15px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .cur-btn:hover { border-color: var(--accent); background: var(--card2); }
+  .cur-btn.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #60a5fa; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+  }
+  .cur-btn.gaps-btn.active {
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    border-color: #f472b6;
+  }
+  .cur-bal { font-size: 0.76rem; opacity: 0.85; font-weight: 500; }
+
+  /* Filter Strip */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .horizon-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .h-pill {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .h-pill.active { background: rgba(56,189,248,0.18); border-color: var(--accent); color: #e0f2fe; }
+
+  /* Income Summary Cards */
+  .income-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  }
+  .stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin-top: 4px; }
+  .income-note {
+    background: rgba(30,58,95,0.35); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 18px; font-size: 0.86rem; color: #cbd5e1;
+  }
+  .income-note b { color: #f8fafc; }
+
+  /* 4 Pillars Grid */
+  .pillars-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
+  }
+  @media (max-width: 820px) {
+    .pillars-grid { grid-template-columns: 1fr; }
+  }
+  .pillar-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .pillar-card.is-na {
+    opacity: 0.72; border-style: dashed;
+  }
+  .pillar-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.14);
+  }
+  .pillar-title { font-size: 1.05rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  .step-item {
+    background: var(--card2); border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 10px; padding: 11px 12px;
+  }
+  .step-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 5px; }
+  .step-action { font-weight: 700; font-size: 0.93rem; color: #f8fafc; }
+  .step-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    font-size: 0.71rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .b-cost { background: rgba(251,191,36,0.16); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
+  .b-win { background: rgba(56,189,248,0.16); color: #bae6fd; border: 1px solid rgba(56,189,248,0.35); }
+  .b-sim { background: rgba(52,211,153,0.16); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35); }
+  .b-ep { background: rgba(167,139,250,0.16); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+  .b-gap { background: rgba(251,113,133,0.18); color: #fecdd3; border: 1px solid rgba(251,113,133,0.4); }
+  .b-na { background: rgba(71,85,105,0.45); color: #cbd5e1; border: 1px solid #64748b; }
+  .step-impact { font-size: 0.86rem; color: var(--green); font-weight: 600; margin-bottom: 4px; }
+  .step-rationale { font-size: 0.82rem; color: var(--muted); }
+  .na-box {
+    padding: 14px; border-radius: 10px; background: rgba(30,41,59,0.55);
+    color: var(--muted); font-size: 0.88rem;
+  }
+  .na-tag { display: inline-block; font-weight: 800; color: #cbd5e1; background: #334155; padding: 2px 9px; border-radius: 6px; margin-right: 8px; }
+
+  /* Tables */
+  .section-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 18px; overflow-x: auto;
+  }
+  .section-box h2 { margin: 0 0 12px; font-size: 1.08rem; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.14); vertical-align: top; }
+  th { color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(15,23,42,0.55); }
+  tr:last-child td { border-bottom: none; }
+  .prio-HIGH { color: #fda4af; font-weight: 800; }
+  .prio-MEDIUM { color: #fcd34d; font-weight: 700; }
+  .prio-LOW { color: #93c5fd; font-weight: 700; }
+
+  .footer {
+    text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>🗼 The Tower — Resource Spending Planner</h1>
+        <p class="subtitle">Click any currency below to view prioritized 2-week → 3-month spending paths across Tournaments, Farming, Disco (Dissonance), and Milestone Pushes.</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill">📊 Data Source: Resource Plan Data (Synced Privately)</span>
+      </div>
+    </div>
+    <div class="meta-strip">
+      <div class="meta-chip">Player: <b>McBeefyEggThing</b></div>
+      <div class="meta-chip">Farming: <b>T14 @ 351.13 T/hr</b></div>
+      <div class="meta-chip">Legends: <b>468W (12/16 PF) • 15th–21st</b></div>
+      <div class="meta-chip">Labs Floor: <b>3×5x + 2×4x</b></div>
+      <div class="meta-chip">Synced: <b>Dec 17, 2026 02:56 PM</b></div>
+    </div>
+  </header>
+
+  <div class="currency-bar" id="currencyBar"></div>
+
+  <div class="filter-bar" id="filterBar">
+    <div class="horizon-pills" id="horizonPills">
+      <button class="h-pill active" data-h="all">All Horizons</button>
+      <button class="h-pill" data-h="2w">Next 2 Weeks</button>
+      <button class="h-pill" data-h="1m">1 Month</button>
+      <button class="h-pill" data-h="3m">Months 2–3</button>
+    </div>
+    <div style="font-size:0.8rem;color:var(--muted);">
+      Legend: <span class="badge b-sim">Sim Verified</span> <span class="badge b-ep">Effective Paths</span> <span class="badge b-gap">Needs Sim</span>
+    </div>
+  </div>
+
+  <main id="appMain"></main>
+
+  <div class="section-box" id="auditSection">
+    <h2>📚 Data Sources & Audit Trail (Rendered from Spreadsheet)</h2>
+    <table id="auditTable"></table>
+  </div>
+
+  <div class="footer">
+    Built directly from <b>Resource Plan Data</b> (<code>resource_plan_data.xlsx</code>) • Update spreadsheet &amp; re-run <code>build_resource_plan.py</code> as new simulations or <code>tool_export.json</code> saves arrive.
+  </div>
+</div>
+
+<script>
+const SHEET_DATA = {"Incomes_Profile": [{"currency_id": "stones", "currency_name": "Power Stones", "icon": "💎", "current_balance": "~100 (post-ST#)", "weekly_income": "~475 / wk", "budget_2w": "~950", "budget_1m": "~2,050", "budget_3m": "~6,175", "income_breakdown": "2x Legends 16th-24th (350/wk) + weekly mission boxes (45/wk) + event medal packs (~45/wk) + milestones (~35/wk). Scales to ~575+/wk once Top 15.", "status_note": "ST Mastery bought (1,000 St, lab at 5x). Relegation safety is #1 priority."}, {"currency_id": "gems", "currency_name": "Gems", "icon": "💠", "current_balance": "13,251", "weekly_income": "~3,400 / wk", "budget_2w": "~6,800 (+13.3K bank)", "budget_1m": "~14,700 (+13.3K bank)", "budget_3m": "~44,200 (+13.3K bank)", "income_breakdown": "Disable Ads + ~27 ad claims/day (~945/wk) + floating gems + daily boxes (~450/wk) + 2x Legends (~750/wk) + guild/events (~1,250/wk).", "status_note": "20 card slots unlocked. Huge 13.2K Gem bank ready for key Ancestral module pulls & MVN respecs."}, {"currency_id": "keys", "currency_name": "Vault Keys", "icon": "🔑", "current_balance": "3 (rising)", "weekly_income": "~2–4 / wk", "budget_2w": "~4–6", "budget_1m": "~10–14", "budget_3m": "~32–48", "income_breakdown": "v30 Legends: 16th-24th = 1 Key (2/wk floor), 13th-15th = 2 Keys (4/wk), 11th-12th = 4 Keys (8/wk). Jumps fast after ST# + Dmg#.", "status_note": "Harmony base group unlocked + 1 free Vault respec. Auto-Restart (20 Keys) is #1 target (~1 mo away)."}, {"currency_id": "medals", "currency_name": "Event Medals", "icon": "🏅", "current_balance": "1,313", "weekly_income": "~500 / wk", "budget_2w": "~1,000 (1 event)", "budget_1m": "~2,150 (2 events)", "budget_3m": "~6,500 (6.5 events)", "income_breakdown": "Standard 2-week event (~900–1,100 medals/event) + Guardian Fetch drops. Double if Event Boost purchased.", "status_note": "Golden Bot at 75s (11m + 12l, maxed 8.0x bonus & 60m range). +1 medal (540) + 2 labs hits 70s."}, {"currency_id": "tokens", "currency_name": "Guild Tokens", "icon": "🪙", "current_balance": "110", "weekly_income": "~150 / wk (~1,000/season)", "budget_2w": "~300", "budget_1m": "~650", "budget_3m": "~1,950 (~2 seasons)", "income_breakdown": "Active Guild weekly chests + seasonal guild missions (Season 12 active, 15,985 lifetime earned).", "status_note": "Always clear permanent Guild Relics/Themes/Chips first before spending leftovers on Bits/Gems."}, {"currency_id": "bits", "currency_name": "Guardian Bits", "icon": "🤖", "current_balance": "645", "weekly_income": "~240 / wk", "budget_2w": "~480 (+645 bank)", "budget_1m": "~1,040 (+645 bank)", "budget_3m": "~3,120 (+645 bank)", "income_breakdown": "Weekly mission boxes (~185/wk) + Guild chests (~55–100/wk). 16,780 lifetime earned.", "status_note": "Summon at 75s (Lv 65/70, dur MAX 35s). Only 5 levels (~680 bits) to 70s hard floor!"}, {"currency_id": "coins", "currency_name": "Coins", "icon": "💰", "current_balance": "550.17q LTC", "weekly_income": "~59 q / wk", "budget_2w": "~118 q", "budget_1m": "~253 q", "budget_3m": "~760 q+", "income_breakdown": "T14 farming at 351.13 T/hr (Player & Stuff v4.7.2) ≈ 8.43 q/day. Scales higher after MVN + Auto-Restart.", "status_note": "Base econ labs maxed. Primary sinks: Mastery labs, Module Lv 187+, Coin+/Cells+/ELS+, Dissonant Echo labs."}, {"currency_id": "cells_shards", "currency_name": "Cells & Shards", "icon": "⚡", "current_balance": "2,814,518 Cells | 5,386 Rerolls", "weekly_income": "~3.2M+ Cells / wk", "budget_2w": "3x5x + 2x4x floor", "budget_1m": "Push toward 4x–5x5x", "budget_3m": "5x5x w/ EB# Mastery", "income_breakdown": "Module slots: Cannon Lv186, Armor Lv186, Gen Lv184, Core Lv187. RPC# Lv9 maxed.", "status_note": "Hard rule: never drop below 3 labs at 5x speed during MVN transition. Hoard Rerolls for Ancestral rolls."}], "Spending_Plan": [{"currency_id": "stones", "pillar": "Tournaments", "priority": "1", "action": "Damage Mastery (unlock + lab to Lv 9)", "cost": "750 St", "window": "Next 2 Weeks", "expected_impact": "+38.1W Combined (+61.1W favorable; +81.9W stacked w/ ST#)", "source_tag": "Sim Verified (12_9_2)", "rationale": "#1 remaining Legends ROI (+5.08 W/100 St). Locks out Champs relegation alongside ST# Lv 9 (nerf reverted)."}, {"currency_id": "stones", "pillar": "Tournaments", "priority": "2", "action": "Generator Assist Slot (Epic — PF/RB/GComp pairing)", "cost": "1,000 St", "window": "Month 1", "expected_impact": "+29.0W Combined (+2.90 W/100 St); even higher w/ PF+GComp", "source_tag": "Sim Verified (12_9_2)", "rationale": "Pairs Project Funding Anc (+43W live on 12/16!) with GComp (-10s/pkg) or Restorative Bonus Assist."}, {"currency_id": "stones", "pillar": "Tournaments", "priority": "3", "action": "Core Assist Bonus Lv 1-5 (test before Armor Assist)", "cost": "105 St (15–27 each)", "window": "Month 1", "expected_impact": "#1 eDamage/Stone in Effective Paths (needs Legends sim)", "source_tag": "Effective Paths + Needs Sim", "rationale": "Effective Paths v5.10.02 ranks Core Assist Bonus Lv 1-5 above CL Damage; cheap 105 St check before spending 1,000 St on Armor Assist."}, {"currency_id": "stones", "pillar": "Tournaments", "priority": "4", "action": "Armor Assist Slot (Epic — Sentry + ACP/OA)", "cost": "1,000 St", "window": "Months 2–3", "expected_impact": "+24.5W Combined (+2.45 W/100 St)", "source_tag": "Sim Verified (12_9_2)", "rationale": "Clear #3 major 1,000-stone Legends buy; lets Sentry Protocol keep Anti-Cube Portal or Orbital Augment effect."}, {"currency_id": "stones", "pillar": "Farming", "priority": "1", "action": "GT Cooldown (150s→140s) + DW Cooldown (150s→140s)", "cost": "548 St (300+248)", "window": "Next 2 Weeks / Month 1", "expected_impact": "+6.5–7.1% Coins/hr, +2.5–4.5% Cells/hr; MVN 98s→92s", "source_tag": "MVN Plan + Needs Sim", "rationale": "Zero lab-slot bridge while ST# & Dmg# cook. Safe on PC Main (pBH) and preps 92s MVN switch."}, {"currency_id": "stones", "pillar": "Farming", "priority": "2", "action": "Enemy Balance Mastery (EB# — Double Elites up to +60%)", "cost": "1,000 St", "window": "Months 2–3", "expected_impact": "+60% Cells/hr at Lv 9 (+5–10% Coins); secures 5x5x labs", "source_tag": "MVN Plan + Needs Sim", "rationale": "Best Cell safety net in the game — offsets any T14 wave loss when switching PC Main → MVN Main + PC Epic Assist."}, {"currency_id": "stones", "pillar": "Farming", "priority": "3", "action": "Extra Orb Mastery (EO# — 1.40x Coins on orb hits)", "cost": "750 St", "window": "Months 2–3", "expected_impact": "+30–36% Coins/hr (0% Cells); #1 in eEcon Stones!", "source_tag": "Effective Paths (eEcon)", "rationale": "Effective Paths #1 Coin/stone ROI (4.32e-4 — 2x better than Coins Mastery at 1,250 St). Hold until Cells are safe."}, {"currency_id": "stones", "pillar": "Farming", "priority": "4", "action": "DW→110s & GT→120s (MVN 75.00s Exact Sweet Spot)", "cost": "1,734 St (post-140s)", "window": "Month 3+", "expected_impact": "MVN 92s→75.00s (+23% faster GT+DW+BH+GB+Summon)", "source_tag": "MVN Plan + Needs Sim", "rationale": "Exact integer sync (no drift) matching 75s GB & Summon without dropping below Summon's 70s floor."}, {"currency_id": "stones", "pillar": "Disco", "priority": "1", "action": "Shared Carryover from Damage Mastery + Generator Assist", "cost": "0 extra (shared)", "window": "Next 2 Weeks → Month 1", "expected_impact": "Direct boost to Attack & UW Dissonance pushes (T13–T17)", "source_tag": "Effective Paths", "rationale": "Don't buy Disco-only stones; Legends Damage Mastery & Core/Gen Assist directly raise UW & Attack Dissonance waves."}, {"currency_id": "stones", "pillar": "Disco", "priority": "2", "action": "Armor Assist (Sentry + OA/ACP) for Defense Dissonance", "cost": "Shared (1,000 St)", "window": "Months 2–3", "expected_impact": "Clears T11–T14 Defense Dissonance gaps (currently 2,271–3,341)", "source_tag": "Needs Sim", "rationale": "Defense Dissonance lags Attack/UW by 1,500+ waves on T11–T14; Armor Assist lifts both Legends and Defense Disco."}, {"currency_id": "stones", "pillar": "Milestone Pushes", "priority": "1", "action": "Damage Mastery + Generator Assist (unlock T20 at T19 W300!)", "cost": "Shared (1,750 St)", "window": "Next 2 Weeks → Month 1", "expected_impact": "Closes 119-wave gap on T19 (181→300) to unlock Tier 20!", "source_tag": "Sim Verified + Save Audit", "rationale": "You are only 119 waves from T19 W300 (Tier 20 unlock + higher daily mission rewards). ST# + Dmg# + PF/Gen Assist crush Protectors."}, {"currency_id": "stones", "pillar": "Milestone Pushes", "priority": "2", "action": "Armor Assist (Sentry Protocol + Orbital Augment/ACP)", "cost": "Shared (1,000 St)", "window": "Months 2–3", "expected_impact": "Solves Protector stacking + Fleet bursts on T17 W4500 & T18–T19", "source_tag": "Needs Sim", "rationale": "Directly addresses your T18–T19 Protector/Fleet wall from earlier discussion."}, {"currency_id": "gems", "pillar": "Tournaments", "priority": "1", "action": "Pull Modules targeting Ancestral DimCore, GComp & Sentry Protocol", "cost": "~10,000–25,000 Gems", "window": "Next 2 Weeks → 3 Months", "expected_impact": "Huge Legends jump when DimCore/GComp/Sentry reach Ancestral", "source_tag": "Save Audit", "rationale": "All 3 core Legends mods are stuck at Mythic+ (Lv 160 cap). Upgrading any to Ancestral unlocks Lv 187+ stats & Anc unique."}, {"currency_id": "gems", "pillar": "Tournaments", "priority": "2", "action": "Hold on 21st Card Slot (use 5/10-Key Vault slots instead)", "cost": "0 Gems (save 8,500)", "window": "N/A", "expected_impact": "Saves 8,500+ Gems for module pulls", "source_tag": "Vault Strategy", "rationale": "At 20 slots unlocked, Harmony Vault extra card slots (5 & 10 Keys) are way better value than spending 8,500+ Gems."}, {"currency_id": "gems", "pillar": "Farming", "priority": "1", "action": "Pull Modules targeting Ancestral Black Hole Digestor (BHD)", "cost": "Shared module pulls", "window": "Month 1 → Months 2–3", "expected_impact": "Unlocks endgame BHD + MVN + synced GB/Summon coin king", "source_tag": "MVN Plan", "rationale": "BHD is currently Mythic+ (Lv 160). Getting BHD to Ancestral completes your post-Auto-Restart MVN farming trio."}, {"currency_id": "gems", "pillar": "Farming", "priority": "2", "action": "Keep 1,000–1,500 Gem Reserve for Bot/Guardian Respecs", "cost": "450–900 Gems (reserve)", "window": "Month 1 (MVN switch)", "expected_impact": "Allows instant 70s↔75s↔85s↔92s sync pivots", "source_tag": "MVN Plan", "rationale": "Guardian respec (150 Gems) + Bot respec (300 Gems) keep your sync flexible before unlocking Vault Bot Sliders."}, {"currency_id": "gems", "pillar": "Disco", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct impact (shared module pulls carry over)", "source_tag": "N/A", "rationale": "No Disco-specific Gem spend; Ancestral module pulls automatically lift all 4 Dissonance tracks."}, {"currency_id": "gems", "pillar": "Milestone Pushes", "priority": "1", "action": "N/A (Shared Ancestral Module Pulls Only)", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — no milestone-specific Gem spend (avoid rushing labs w/ Gems)", "source_tag": "N/A", "rationale": "Module pulls are far higher ROI than rushing labs with Gems at 3x–5x Cell speedups."}, {"currency_id": "keys", "pillar": "Tournaments", "priority": "1", "action": "Cards Group (5) + Demon Mode Auto (10) + Smart DM (25)", "cost": "40 Keys", "window": "Months 2–3 (after Auto-Restart)", "expected_impact": "Automatic fatal-hit save in Legends; removes manual DM mistiming", "source_tag": "Effective Paths (DVT_VAULT)", "rationale": "#2 Vault priority after Auto-Restart. Turns DM into an automatic extra Second Wind + enables DM Mastery later."}, {"currency_id": "keys", "pillar": "Tournaments", "priority": "2", "action": "Additional Card Slots #1 & #2 (5 + 10 Keys)", "cost": "15 Keys", "window": "Month 3+", "expected_impact": "+2 tournament card slots (fits Range/DR/Zerk/ES cleanly)", "source_tag": "Effective Paths (DVT_VAULT)", "rationale": "Dirt cheap compared to 8,500+ Gems; eliminates Legends card-swap compromises."}, {"currency_id": "keys", "pillar": "Tournaments", "priority": "3", "action": "Power Tree: Ultimate Damage T1 (5) → Bounce Shot T1 (10)", "cost": "15 Keys", "window": "Month 3+ (after Harmony core)", "expected_impact": "#1 & #2 eDamage/Key in Effective Paths (UW Dmg double-dips in SL!)", "source_tag": "Effective Paths (eDamage Keys)", "rationale": "Only touch Power Tree after Auto-Restart + Smart DM + cheap Card Slots + Ad Gem Stack Lv 1."}, {"currency_id": "keys", "pillar": "Farming", "priority": "1", "action": "Auto-Restart Run (Harmony Tree — #1 Priority!)", "cost": "20 Keys (+0 group, base unlocked)", "window": "Month 1 (~4–6 weeks)", "expected_impact": "Unlocks 24/7 idle farming + makes MVN + PC Assist viable!", "source_tag": "MVN Plan + DVT_VAULT", "rationale": "Base Harmony group is already unlocked (3 Keys banked). Auto-Restart eliminates overnight dead time and triggers the MVN switch."}, {"currency_id": "keys", "pillar": "Farming", "priority": "2", "action": "Ad Gem Stack Lv 1 (10 Keys) → Lv 2 (20 Keys)", "cost": "10–30 Keys", "window": "Months 2–3", "expected_impact": "Queues ad gems while AFK; big passive Gem boost for Ancestral mods", "source_tag": "Effective Paths (DVT_VAULT)", "rationale": "Grab Lv 1 (10 Keys) early alongside Smart DM; delay expensive 40/60-Key top levels."}, {"currency_id": "keys", "pillar": "Farming", "priority": "3", "action": "Damage Cap Slider (25) / Bot Cooldown Sliders (15 + 10 group)", "cost": "25–50 Keys", "window": "Month 3+", "expected_impact": "Optimizes T14+ Hybrid kill pacing & unlocks reversible GB lab slider", "source_tag": "Effective Paths (DVT_VAULT)", "rationale": "Damage Cap Slider maximizes Coins inside BH/GB; Bot Cooldown Sliders let you freely slide GB lab cooldown up/down."}, {"currency_id": "keys", "pillar": "Disco", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — no early Key spend strictly for Disco (Smart DM/Power carry over)", "source_tag": "N/A", "rationale": "Harmony QoL (Auto-Restart, Smart DM) and later Power UW Damage carry over naturally."}, {"currency_id": "keys", "pillar": "Milestone Pushes", "priority": "1", "action": "Smart Demon Mode (shared w/ Tournaments) + Smart Nuke (later)", "cost": "Shared (40 Keys)", "window": "Months 2–3", "expected_impact": "Automatic fatal-hit protection against T18–T19 Fleet bursts", "source_tag": "Effective Paths (DVT_VAULT)", "rationale": "Prevents sudden Fleet one-shots during milestone pushes without requiring frame-perfect manual taps."}, {"currency_id": "medals", "pillar": "Tournaments", "priority": "1", "action": "Buy Event Relics (Damage/AtkSpd/Crit) + 1–2 Stone Packs/Event", "cost": "105–500 Medals / event", "window": "Every 2 Weeks", "expected_impact": "Permanent global stats + 30 extra Stones/event for cheap medals", "source_tag": "Standard Meta", "rationale": "First 2 Stone packs (40 + 65 = 105 medals for 30 Stones) are solid value once Themes/Relics & GB 70s are funded."}, {"currency_id": "medals", "pillar": "Tournaments", "priority": "2", "action": "Unlock/Invest Amplify Bot (only AFTER GB Duration is strong)", "cost": "900+ Medals", "window": "Month 3+", "expected_impact": "Legends damage multiplier aura (swap via Bot Presets later)", "source_tag": "Save Audit", "rationale": "Preset 1 has Flame Bot unlocked; hold off on Amplify Bot until GB Cooldown (70s) & GB Duration are well-developed."}, {"currency_id": "medals", "pillar": "Farming", "priority": "1", "action": "Buy All Event Themes & Coin/Lab Relics Every Event", "cost": "~400–650 Medals / event", "window": "Every 2 Weeks", "expected_impact": "Permanent stacking Coin/Lab multipliers across all runs", "source_tag": "Effective Paths", "rationale": "Non-negotiable #1 Medal rule every 2-week event."}, {"currency_id": "medals", "pillar": "Farming", "priority": "2", "action": "Golden Bot Cooldown Lv 11 → 12 (-3s, pairs w/ +2 lab = 70s)", "cost": "540 Medals", "window": "Next 2 Weeks", "expected_impact": "Locks exact 70s GB sync (2:1 w/ 140s GT/DW + 70s Summon)", "source_tag": "MVN Plan (Verified)", "rationale": "1,313 medals already banked! Buy EXACTLY +1 level (540 medals) + 2 lab levels (12→14) = 70s exact. Do not overshoot to Lv 13 (69s)."}, {"currency_id": "medals", "pillar": "Farming", "priority": "3", "action": "Golden Bot Duration Lv 11 → 20+ (+0.5s/level)", "cost": "~540–800 Medals / lv", "window": "Month 1 → Months 2–3", "expected_impact": "Raises GB uptime above 50%+ during GT/BH/DW/Summon bursts", "source_tag": "MVN Plan", "rationale": "Bonus (30/30, 8.0x) and Range (20/20, 60m) are already MAXED. Duration is your highest-ROI remaining GB medal sink."}, {"currency_id": "medals", "pillar": "Disco", "priority": "1", "action": "N/A (Themes/Relics + Flame Bot Preset 2 Already Owned)", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct Disco spend (Event Relics apply automatically)", "source_tag": "N/A", "rationale": "You already have Flame Bot Lv [21,15,15,25] built on Bot Preset 2 if ever needed for Defense Disco."}, {"currency_id": "medals", "pillar": "Milestone Pushes", "priority": "1", "action": "N/A (Event Relics Carry Over Automatically)", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — no dedicated milestone Medal spend beyond Event Relics", "source_tag": "N/A", "rationale": "Event Relics automatically help T17–T20 pushes; keep extra medals in GB Duration & cheap Stone packs."}, {"currency_id": "tokens", "pillar": "Tournaments", "priority": "1", "action": "Buy All Seasonal Guild Relics (Damage / AtkSpd / Health)", "cost": "~300–500 Tokens / season", "window": "Month 1 → 3 Months", "expected_impact": "Permanent global stats for Legends + Milestones + Farming", "source_tag": "Save Audit", "rationale": "Always prioritize permanent Guild Relics first every Guild Season (Season 12 active)."}, {"currency_id": "tokens", "pillar": "Farming", "priority": "1", "action": "Buy Guild Themes, Guardian Chips & Seasonal Coin/Cell Relics", "cost": "~400–600 Tokens / season", "window": "Month 1 → 3 Months", "expected_impact": "Permanent Coin multiplier + Guardian unlocks", "source_tag": "Save Audit", "rationale": "Permanent cosmetics/relics compound forever; spend leftover end-of-season Tokens on Guardian Bits & Gems/Rerolls."}, {"currency_id": "tokens", "pillar": "Disco", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct Disco impact (Guild Relics apply passively)", "source_tag": "N/A", "rationale": "No Disco-specific Token purchases."}, {"currency_id": "tokens", "pillar": "Milestone Pushes", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct Milestone impact (Guild Relics apply passively)", "source_tag": "N/A", "rationale": "No Milestone-specific Token purchases beyond permanent Guild Relics."}, {"currency_id": "bits", "pillar": "Tournaments", "priority": "1", "action": "N/A (Minor: Attack/Scout Chip on Preset 2 later)", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible Legends impact compared to Farming chips right now", "source_tag": "Save Audit", "rationale": "Keep Guardian Bits focused on Summon & Fetch economy/shards; Attack/Ally chips barely move Legends waves."}, {"currency_id": "bits", "pillar": "Farming", "priority": "1", "action": "Summon Cooldown Lv 65 → 70 (75s → 70s Hard Floor!)", "cost": "~680 Bits", "window": "Next 2 Weeks", "expected_impact": "Locks exact 2:1 Summon sync with 140s GT/DW & 70s Golden Bot", "source_tag": "MVN Plan (Verified)", "rationale": "You have 645 Bits banked + ~240/wk income — finishes immediately! Summon Duration is already MAX (35s). Respec (150 Gems) if MVN needs 75s/85s/92s later."}, {"currency_id": "bits", "pillar": "Farming", "priority": "2", "action": "Fetch Find Chance & Double-Find Chance (Lv 13/18 → higher)", "cost": "~1,000–2,000 Bits", "window": "Month 1 → Months 2–3", "expected_impact": "More Module Shards, Reroll Shards, Gems & Medals every single run!", "source_tag": "Save Audit", "rationale": "Fetch already pulls ~180+ module shards + 56 rerolls + modules per run — directly accelerates Lv 187→200 modules across all 4 pillars."}, {"currency_id": "bits", "pillar": "Farming", "priority": "3", "action": "Summon Cash Bonus Lv 4 → 7 (optional after Fetch)", "cost": "~1,800 Bits", "window": "Months 2–3", "expected_impact": "Extra early-run Cash for ELS & Project Funding cash pile", "source_tag": "Save Audit", "rationale": "Lower priority than Summon CD 70s and Fetch, but helpful once Fetch hits diminishing returns."}, {"currency_id": "bits", "pillar": "Disco", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct Disco impact (Fetch shards help indirectly)", "source_tag": "N/A", "rationale": "Guardian chips do not meaningfully shift Dissonance ceilings directly."}, {"currency_id": "bits", "pillar": "Milestone Pushes", "priority": "1", "action": "N/A", "cost": "N/A", "window": "N/A", "expected_impact": "N/A — negligible direct Milestone impact", "source_tag": "N/A", "rationale": "Keep Bits on Summon + Fetch."}, {"currency_id": "coins", "pillar": "Tournaments", "priority": "1", "action": "Fund Super Tower Mastery (5x) → Damage Mastery Lab (Lv 1–9)", "cost": "~40–80 q total", "window": "Next 2 Weeks → Month 1", "expected_impact": "Unlocks full +56.6W (ST#) + +38.1W (Dmg#) Legends power", "source_tag": "Sim Verified (12_9_2)", "rationale": "At 59 q/wk Coin income, you easily fund 5x Mastery labs without starving Enhancements."}, {"currency_id": "coins", "pillar": "Tournaments", "priority": "2", "action": "Primary Cannon Lv 187–195 & Primary Core Lv 188–195 + Crit Factor+ Lv 87+", "cost": "1.0–1.6 q / click", "window": "Next 2 Weeks → 3 Months", "expected_impact": "#1 eDamage/Coin ROI in Effective Paths v5.10.02", "source_tag": "Effective Paths (eDamage Coins)", "rationale": "Always keep Primary Cannon & Core module levels maxed to your shard cap first, then dump surplus into Crit Factor+."}, {"currency_id": "coins", "pillar": "Farming", "priority": "1", "action": "Coin Bonus+ Lv 41 → 52+ & Primary Generator Lv 185+", "cost": "2.3–13.0 q / click (~75 q)", "window": "Next 2 Weeks → Month 1", "expected_impact": "#1 eEcon Coin path (+1% compounding Coin multi per level)", "source_tag": "Effective Paths (eEcon)", "rationale": "At 351 T/hr (8.43 q/day), Coin Bonus+ Lv 41→50 takes only ~6.5 days of farming total!"}, {"currency_id": "coins", "pillar": "Farming", "priority": "2", "action": "Cells / Kill Bonus+ Lv 40 → 50+ & ELS+ Lv 19 → 25+", "cost": "~30–80 q", "window": "Month 1 → Months 2–3", "expected_impact": "Direct multiplicative Cells/hr boost + deeper peak-Elite waves", "source_tag": "Save Audit", "rationale": "Zero stone cost, zero downside — crucial cushion to keep 3×5x+ labs during the MVN switch."}, {"currency_id": "coins", "pillar": "Disco", "priority": "1", "action": "Dissonant Echo - UW Lv 4→7 & Attack Lv 4→6 & Defense Lv 4→6", "cost": "22.2 q (Lv5), 49.9 q (Lv6), 112 q (Lv7)", "window": "Next 2 Weeks → 3 Months", "expected_impact": "#1 Lab ROI on BOTH eDamage and eHP Effective Paths!", "source_tag": "Effective Paths (eDamage/eHP)", "rationale": "Your Dissonance progress is huge (T1–T12 mostly 5,000W), making Dissonant Echo UW/Attack/Defense labs massive global multipliers."}, {"currency_id": "coins", "pillar": "Milestone Pushes", "priority": "1", "action": "Primary Armor Lv 187–195 + Wall Fortification Lv 44–55 + Health+ Lv 87+", "cost": "1.3–1.9 q / mod lv; 3.7–7.1 T / lab", "window": "Month 1 → Months 2–3", "expected_impact": "#1 eHP Coin & Lab path in Effective Paths — extends T17–T19 survival", "source_tag": "Effective Paths (eHP)", "rationale": "Cheap relative to your 8.43 q/day income; shores up wall HP for T17 W4500 & T19 W300 pushes."}, {"currency_id": "cells_shards", "pillar": "Tournaments", "priority": "1", "action": "Hold 5x Lab Speed on ST Mastery → Damage Mastery", "cost": "3x5x + 2x4x Cell floor", "window": "Next 2 Weeks → Month 1", "expected_impact": "Cuts Mastery lab wall-clock time by 80% for faster Legends climb", "source_tag": "Save Audit", "rationale": "With 2.81M Cells banked, keep 5x locked on ST# & Dmg# continuously."}, {"currency_id": "cells_shards", "pillar": "Tournaments", "priority": "2", "action": "Hoard Reroll Shards for Ancestral CF Slowdown & Anc DimCore/Sentry", "cost": "Save 50K–150K+ Rerolls", "window": "Month 1 → Months 2–3", "expected_impact": "Ancestral CF Slowdown (+15%) is massive Legends CC; don't burn on Mythic", "source_tag": "Sim Verified + Save Audit", "rationale": "Only 5,386 Rerolls banked right now — stop minor rerolls and bank Fetch + boss rerolls for Ancestral locks."}, {"currency_id": "cells_shards", "pillar": "Farming", "priority": "1", "action": "Golden Bot Cooldown Lab Lv 12 → 14 (then STOP!)", "cost": "~2–4 days (at 4x–5x)", "window": "Next 2 Weeks", "expected_impact": "Combines w/ +1 medal (540) to lock exact 70s GB sync", "source_tag": "MVN Plan (Verified)", "rationale": "CRITICAL: Stop at Lv 14 so you don't overshoot 70s (labs can't be undone until Vault Bot Cooldown Sliders!)."}, {"currency_id": "cells_shards", "pillar": "Farming", "priority": "2", "action": "Roll Attack Range OFF Farming Cannon (low-cost check) & Protect 3x5x Cells", "cost": "Minimal Rerolls / 3x5x Cell floor", "window": "Next 2 Weeks → Month 1", "expected_impact": "Tighter BH/GB Coin overlap; protects lab speedups during MVN switch", "source_tag": "Save Audit + MVN Plan", "rationale": "Gilded Sniper has an unwanted Attack Range Rare substat. When testing MVN + Auto-Restart, reject any tier/mod combo that drops below 3x5x Cells."}, {"currency_id": "cells_shards", "pillar": "Disco", "priority": "1", "action": "Run Dissonant Echo Labs (UW → Attack → Defense) in Non-Mastery Slots", "cost": "4x–5x Lab slots", "window": "Next 2 Weeks → 3 Months", "expected_impact": "#1 non-mastery Effective Paths labs for both eDamage and eHP", "source_tag": "Effective Paths (eDamage/eHP)", "rationale": "Dissonant Echo UW Lv 5–7 & Attack/Defense Lv 5–6 directly amplify all your T1–T16 Dissonance clears."}, {"currency_id": "cells_shards", "pillar": "Milestone Pushes", "priority": "1", "action": "Wall Fortification Lv 44 → 55 & Module Shard Leveling (All 4 Slots → Lv 195+)", "cost": "4x Lab slot + Fetch Shards", "window": "Month 1 → Months 2–3", "expected_impact": "#1 eHP lab path for T17 W4500 & T18–T19 endurance", "source_tag": "Effective Paths (eHP)", "rationale": "Wall Fortification Lv 44→55 is the single top eHP lab in Effective Paths v5.10.02."}], "Timelines": [{"currency_id": "stones", "horizon": "Next 2 Weeks", "est_available": "~1,050 St", "planned_actions": "Option A (Legends First): Buy Damage Mastery (750 St) immediately, bank ~300 St toward Gen Assist. Option B (Econ First): GT/DW 140s (548 St) + bank ~500 St toward Dmg#.", "est_cost": "750 St (or 548 St)", "remaining_buffer": "~300 St", "primary_goal": "Exit Legends relegation zone / prep MVN"}, {"currency_id": "stones", "horizon": "1 Month (Wks 3–4)", "est_available": "~2,150 St cum.", "planned_actions": "Finish Damage Mastery (750) + unlock Generator Assist (1,000) + run Core Assist Bonus sim (105 St Lv 1-5) OR GT/DW 140s (548).", "est_cost": "1,750–1,855 St", "remaining_buffer": "~300–400 St", "primary_goal": "Lock Top 15 Legends (2+ Keys/tourny) + T19 W300 (T20 unlock)"}, {"currency_id": "stones", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~6,275 St cum.", "planned_actions": "Complete GT/DW 140s (548) + Armor Assist (1,000) + Enemy Balance Mastery (1,000, Cell floor for MVN) + Extra Orb Mastery (750) + begin DW→110/GT→120 (1,734 for 75s MVN).", "est_cost": "~5,032 St add'l", "remaining_buffer": "~200–400 St", "primary_goal": "Full MVN Auto-Restart 5x5x farming + Top 12 Legends"}, {"currency_id": "gems", "horizon": "Next 2 Weeks", "est_available": "~20,050 Gems", "planned_actions": "Keep 1,500 Gem respec reserve; spend ~18.5K Gems on high-priority Module Banner pulls (chasing Anc DimCore, GComp, BHD, Sentry).", "est_cost": "~18,500 Gems", "remaining_buffer": "~1,550 Gems", "primary_goal": "Break Mythic+ Lv 160 cap on key Legends/Farm mods"}, {"currency_id": "gems", "horizon": "1 Month (Wks 3–4)", "est_available": "~27,950 Gems cum.", "planned_actions": "Continue Module pulls (~7.9K); keep 1,500 reserve ready for MVN switch (Bot/Guardian respecs if needed).", "est_cost": "~26,400 Gems cum.", "remaining_buffer": "~1,550 Gems", "primary_goal": "Target Ancestral BHD / DimCore / GComp"}, {"currency_id": "gems", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~57,450 Gems cum.", "planned_actions": "Sustained Module pulls (~29.5K more) until Core/Gen/Armor tourny & farm mods are all Ancestral (skip 8.5K Gem card slots — use Vault Keys).", "est_cost": "~55,900 Gems cum.", "remaining_buffer": "~1,550 Gems", "primary_goal": "Full Ancestral roster for Legends & MVN"}, {"currency_id": "keys", "horizon": "Next 2 Weeks", "est_available": "~7–9 Keys", "planned_actions": "Hold Keys — do not spend before Auto-Restart (base Harmony group already unlocked).", "est_cost": "0 Keys", "remaining_buffer": "7–9 Keys", "primary_goal": "Save directly for Auto-Restart (20 Keys)"}, {"currency_id": "keys", "horizon": "1 Month (Wks 3–4)", "est_available": "~13–17 Keys", "planned_actions": "Approaching 20 Keys; faster once ST# Lv 9 + Dmg# lock in 13th–15th (2 Keys/tourny).", "est_cost": "0 Keys (or unlock at 20)", "remaining_buffer": "13–17 Keys", "primary_goal": "Auto-Restart unlock right at Wk 5–6!"}, {"currency_id": "keys", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~35–51 Keys", "planned_actions": "Unlock Auto-Restart (20 Keys) → Cards Group (5) + Demon Mode Auto (10) → Ad Gem Stack Lv 1 (10) or save for Smart DM (25).", "est_cost": "35–45 Keys", "remaining_buffer": "0–10 Keys", "primary_goal": "24/7 MVN Auto-Restart + DM Automation"}, {"currency_id": "medals", "horizon": "Next 2 Weeks", "est_available": "~2,313 Medals", "planned_actions": "Buy Event Themes/Relics (~500) + Golden Bot CD Lv 11→12 (540, exact 70s w/ Lv 14 lab!) + 2 Stone packs (105).", "est_cost": "~1,145 Medals", "remaining_buffer": "~1,168 Medals", "primary_goal": "Lock 70s GB sync + permanent Event multipliers"}, {"currency_id": "medals", "horizon": "1 Month (Wks 3–4)", "est_available": "~3,463 Medals cum.", "planned_actions": "Event 2 Themes/Relics (~500) + 2 Stone packs (105) + 1–2 levels Golden Bot Duration (~1,100).", "est_cost": "~1,705 add'l", "remaining_buffer": "~600 Medals", "primary_goal": "Push GB uptime above 50%+ for MVN"}, {"currency_id": "medals", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~7,813 Medals cum.", "planned_actions": "All Event Themes/Relics (~2,250) + Stone packs (~470) + Golden Bot Duration Lv 13→20 (~3,800).", "est_cost": "~6,520 add'l", "remaining_buffer": "~600–800 Medals", "primary_goal": "High-uptime GB ready for 75s/65s MVN"}, {"currency_id": "tokens", "horizon": "Next 2 Weeks", "est_available": "~410 Tokens", "planned_actions": "Clear priority Season 12 Guild Relics & Themes first.", "est_cost": "~300–400 Tokens", "remaining_buffer": "~50–100 Tokens", "primary_goal": "Permanent global Guild multipliers"}, {"currency_id": "tokens", "horizon": "1 Month (Wks 3–4)", "est_available": "~760 Tokens cum.", "planned_actions": "Finish remaining seasonal Guild Relics/Themes/Chips; bank excess for season-end.", "est_cost": "~300–400 add'l", "remaining_buffer": "~50–100 Tokens", "primary_goal": "Zero missed seasonal permanent unlocks"}, {"currency_id": "tokens", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~2,060 Tokens cum.", "planned_actions": "Next Guild Season permanent unlocks first, then convert leftovers into Guardian Bits & Rerolls/Gems before season reset.", "est_cost": "~1,300 add'l", "remaining_buffer": "~0–100 Tokens", "primary_goal": "Maximize Bits/Gems with zero expired Tokens"}, {"currency_id": "bits", "horizon": "Next 2 Weeks", "est_available": "~1,125 Bits", "planned_actions": "Max Summon Cooldown Lv 65→70 (~680 Bits) to lock 70s hard floor; bank ~445 Bits toward Fetch.", "est_cost": "~680 Bits", "remaining_buffer": "~445 Bits", "primary_goal": "Lock exact 2:1 Summon sync (70s)"}, {"currency_id": "bits", "horizon": "1 Month (Wks 3–4)", "est_available": "~1,685 Bits cum.", "planned_actions": "Invest into Fetch Find Chance & Double-Find Chance upgrades (~1,000 Bits).", "est_cost": "~1,000 add'l", "remaining_buffer": "~0–100 Bits", "primary_goal": "Boost Module Shards & Reroll Shard income"}, {"currency_id": "bits", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~3,765 Bits cum.", "planned_actions": "Continue Fetch Find/Double-Find Chance, then Summon Cash Bonus Lv 4→7.", "est_cost": "~2,080 add'l", "remaining_buffer": "~0–100 Bits", "primary_goal": "Feed Lv 190–200 module leveling & Rerolls"}, {"currency_id": "coins", "horizon": "Next 2 Weeks", "est_available": "~118 q", "planned_actions": "Fund ST# Lv 1→9 lab (~35 q) + Coin Bonus+ Lv 41→49 (~43 q) + Dissonant Echo UW Lv 5 (22.2 q) + Module Lv 187–190 (~18 q).", "est_cost": "~118 q", "remaining_buffer": "Steady", "primary_goal": "Compound Coin income + finish ST# + Disco UW Lv5"}, {"currency_id": "coins", "horizon": "1 Month (Wks 3–4)", "est_available": "~253 q cum.", "planned_actions": "Fund Damage Mastery Lv 1→9 (~35 q) + Coin Bonus+ Lv 50→52 (~32 q) + Cells/Kill+ Lv 40→46 (~30 q) + Dissonant Echo Atk & Def Lv 5 (44 q).", "est_cost": "~135 q add'l", "remaining_buffer": "Steady", "primary_goal": "Max Dmg# lab + protect Cell floor + Disco echoes"}, {"currency_id": "coins", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "~760 q+ cum.", "planned_actions": "Fund EB# & EO# mastery labs (~70 q) + Primary Modules Lv 190→200 (~80 q) + Dissonant Echo UW/Atk/Def Lv 6–7 (~320 q) + ELS+/Crit Factor+.", "est_cost": "~500 q+ add'l", "remaining_buffer": "Rising w/ MVN", "primary_goal": "Scale into high-tier MVN farming & T18–T20 pushes"}, {"currency_id": "cells_shards", "horizon": "Next 2 Weeks", "est_available": "3x5x + 2x4x", "planned_actions": "5x on ST# Mastery + GB CD Lv 12→14 (2–4d, STOP at 14!) + Dissonant Echo UW Lv 5 + Wall Fortification Lv 44+. Hoard Rerolls.", "est_cost": "Full 5 slots", "remaining_buffer": "2.8M+ Cell bank", "primary_goal": "Finish ST# fast & hit 70s GB sync"}, {"currency_id": "cells_shards", "horizon": "1 Month (Wks 3–4)", "est_available": "3x5x + 2x4x", "planned_actions": "5x on Damage Mastery + Dissonant Echo Atk/Def Lv 5 + Wall Fortification Lv 48+. Bank Rerolls for Ancestral hits.", "est_cost": "Full 5 slots", "remaining_buffer": "2.8M+ Cell bank", "primary_goal": "Finish Dmg# lab + build Reroll stockpile"}, {"currency_id": "cells_shards", "horizon": "Months 2–3 (Wks 5–12)", "est_available": "4x–5x5x (w/ EB#)", "planned_actions": "5x on EB# / EO# Masteries + Dissonant Echo Lv 6–7 + Wall Fort Lv 55. Spend banked Rerolls on Ancestral CF Slow & Anc mods.", "est_cost": "Full 5 slots", "remaining_buffer": "Growing Cell surplus", "primary_goal": "Sustain 4–5x5x labs under MVN Auto-Restart"}], "Sim_Gaps": [{"gap_id": "SIM_01", "currency_id": "stones", "pillar": "Tournaments", "priority": "HIGH", "question_to_answer": "Is Core Assist Bonus Lv 1-5 (105 St, #1 in Effective Paths eDamage) worth buying BEFORE Damage Mastery / Generator Assist?", "suggested_simulation": "Local Legends 120 FPS (2 heats): Baseline + ST# Lv9 vs +Core Assist Bonus Lv5 (105 St) vs +Core Assist Bonus Lv10 (285 St) vs +Core Assist Substats Lv5 (105 St).", "est_runtime_local": "~8–10 min ($0.00)", "why_it_matters": "Effective Paths ranks 105 St of Core Assist Bonus #1 in eDamage/stone, but we haven't validated its actual Legends wave gain yet."}, {"gap_id": "SIM_02", "currency_id": "stones", "pillar": "Tournaments", "priority": "HIGH", "question_to_answer": "With Project Funding Anc beating GComp by +43W live (12/16), which Generator Assist pairing wins Legends?", "suggested_simulation": "Local Legends 120 FPS (2 heats): Gen Assist (1,000 St) comparing PF Main + GComp Assist vs PF Main + RB Assist vs GComp Main + PF Assist vs GComp Main + RB Assist.", "est_runtime_local": "~10–12 min ($0.00)", "why_it_matters": "Previous 12_9_2 only tested GComp Main + RB Assist (+29W). PF Main + GComp Assist could be +45W–60W+!"}, {"gap_id": "SIM_03", "currency_id": "stones", "pillar": "Farming", "priority": "HIGH", "question_to_answer": "Does switching to MVN Main (Anc 2*) + PC Assist (Epic) after Auto-Restart maintain 3x5x Cells/hr, and on which Tier (T13/T14/T15)?", "suggested_simulation": "Local Farming Sweep (T13, T14, T15): PC Main (140s) vs MVN Main (92s & 75s) + PC Epic Assist x {Infinity Threshold, Singularity Harness, BHD} x {CF ON, CF OFF}, measuring BOTH Coins/hr AND Cells/hr.", "est_runtime_local": "~15–20 min ($0.00)", "why_it_matters": "Directly answers your #1 farming constraint (3 labs at 5x Cells floor) and validates the 548 St (140s) vs MVN 92s/75s path."}, {"gap_id": "SIM_04", "currency_id": "stones", "pillar": "Milestone Pushes", "priority": "MEDIUM", "question_to_answer": "What exact 0-stone module/card setup pushes T19 from W181 → W300 (unlocking Tier 20!) and T17 → W4500?", "suggested_simulation": "Local Milestone Sim (T19 & T17): Sentry Protocol vs Orbital Augment vs ACP x PF vs GComp vs RB x AS vs DP (with ST# Lv 5–9 + Dmg#).", "est_runtime_local": "~10 min ($0.00)", "why_it_matters": "Only 119 waves away from unlocking Tier 20 (permanent daily mission Coin/Shard/Gem reward bump!)."}, {"gap_id": "SIM_05", "currency_id": "stones", "pillar": "Farming", "priority": "MEDIUM", "question_to_answer": "What is the exact Coins/hr & Cells/hr delta of 548 St (GT/DW 150s→140s + 70s GB/Summon) vs saving for Enemy Balance# or Extra Orb#?", "suggested_simulation": "Local T14 Farming Comparison: Current 150s/75s vs 140s/70s (548 St) vs +Extra Orb# Lv9 (750 St) vs +Enemy Balance# Lv9 (1,000 St).", "est_runtime_local": "~10 min ($0.00)", "why_it_matters": "Validates our back-of-the-napkin +7% Coins / +3–4% Cells estimate against live mytower.app farming mechanics."}, {"gap_id": "SIM_06", "currency_id": "coins", "pillar": "Disco", "priority": "LOW", "question_to_answer": "Which module loadout clears your lagging Defense Dissonance caps (T6 4,538→5,000, T11 3,341→5,000, T12 2,271→5,000)?", "suggested_simulation": "Local Defense Dissonance Sim (T11/T12): Orbital Augment Anc 2* vs Sentry Protocol vs Sharp Fortitude + PC Main.", "est_runtime_local": "~8 min ($0.00)", "why_it_matters": "Easy permanent Defense Dissonance boosts that amplify your Dissonant Echo - Defense lab."}], "Source_Audit": [{"source_name": "tool_export.json", "version_or_date": "2026-12-09 (+live ST# Lv1 & 12/16 PF note)", "key_data_extracted": "All balances, UW/Lab/Enhancement/Module levels, Bot & Guardian levels, Dissonance waves", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "Effective Paths v5.10.02", "version_or_date": "Updated 2026-12-17", "key_data_extracted": "eDamage Stone/Coins/Keys/Labs, eEcon Stones/Coins, eHP Labs/Coins, DVT_VAULT exact Key costs", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "Player & Stuff v4.7.2", "version_or_date": "Exported 2026-12-17", "key_data_extracted": "T14 farming 351.13 T/hr, 550.17q LTC, T1–T20 milestones, full T1–T19 Dissonance matrix", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "Legends Roadmap Sim (12_9_2)", "version_or_date": "2026-12-09 (42/42 jobs, 120 FPS)", "key_data_extracted": "ST# (+56.6W), Dmg# (+38.1W), ST+Dmg (+81.9W), Gen Assist (+29.0W), Armor Assist (+24.5W)", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "Legends 12/16 Module Sweep (12_15)", "version_or_date": "2026-12-15 (21/21 jobs, N=50)", "key_data_extracted": "PF Anc (+24W sim / +43W live: 468W vs 425W GComp), AS & Sentry dominance", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "MVN Plan & Tournament History Log", "version_or_date": "2026-12-13 / 2026-12-16", "key_data_extracted": "Exact 92s/85s/75s/65s/50s MVN sync math, 70s GB/Summon math, v30 Key payouts, 18:30 join pattern", "drive_id_or_path": "(private Drive ID)"}, {"source_name": "Last Generated", "version_or_date": "2026-12-17 14:56", "key_data_extracted": "Master Excel built & parsed directly into resource_plan.html", "drive_id_or_path": "(local workspace)"}]};
+
+const PILLARS = [
+  { key: "Tournaments", icon: "🏆", title: "Tournaments (Legends)" },
+  { key: "Farming", icon: "🌾", title: "Farming (Coins & Cells)" },
+  { key: "Disco", icon: "🌀", title: "Disco (Dissonance)" },
+  { key: "Milestone Pushes", icon: "🚀", title: "Milestone Pushes (T17–T20)" }
+];
+
+let activeCurrency = "stones";
+let activeHorizon = "all";
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function tagClass(src) {
+  const l = (src || "").toLowerCase();
+  if (l.includes("needs sim")) return "b-gap";
+  if (l.includes("sim verified")) return "b-sim";
+  if (l.includes("effective paths")) return "b-ep";
+  if (l === "n/a") return "b-na";
+  return "b-win";
+}
+
+function matchesHorizon(win) {
+  if (activeHorizon === "all") return true;
+  const w = (win || "").toLowerCase();
+  if (w === "n/a" || w.includes("every")) return true;
+  if (activeHorizon === "2w") return w.includes("2 week") || w.includes("now");
+  if (activeHorizon === "1m") return w.includes("month 1") || w.includes("2 week");
+  if (activeHorizon === "3m") return w.includes("month 2") || w.includes("months 2") || w.includes("month 3") || w.includes("3 month");
+  return true;
+}
+
+function renderCurrencyBar() {
+  const bar = document.getElementById("currencyBar");
+  const incomes = SHEET_DATA.Incomes_Profile || [];
+  let html = "";
+  for (const inc of incomes) {
+    const active = activeCurrency === inc.currency_id ? "active" : "";
+    html += `<button class="cur-btn ${active}" onclick="selectCurrency('${inc.currency_id}')">
+      <span>${esc(inc.icon)} ${esc(inc.currency_name)}</span>
+      <span class="cur-bal">(${esc(inc.weekly_income)})</span>
+    </button>`;
+  }
+  const gapActive = activeCurrency === "__gaps__" ? "active" : "";
+  const gapCount = (SHEET_DATA.Sim_Gaps || []).length;
+  html += `<button class="cur-btn gaps-btn ${gapActive}" onclick="selectCurrency('__gaps__')">
+    <span>🧪 Suggested Sims</span>
+    <span class="cur-bal">(${gapCount} gaps)</span>
+  </button>`;
+  bar.innerHTML = html;
+}
+
+function selectCurrency(id) {
+  activeCurrency = id;
+  renderCurrencyBar();
+  renderMain();
+}
+
+function renderGapsView() {
+  document.getElementById("filterBar").style.display = "none";
+  const gaps = SHEET_DATA.Sim_Gaps || [];
+  const curMap = Object.fromEntries((SHEET_DATA.Incomes_Profile || []).map(x => [x.currency_id, x.icon + " " + x.currency_name]));
+  let rows = gaps.map(g => `<tr>
+    <td><span class="prio-${esc(g.priority)}">${esc(g.priority)}</span><br><span style="font-size:0.75rem;color:var(--muted)">${esc(g.gap_id)}</span></td>
+    <td><b>${esc(curMap[g.currency_id] || g.currency_id)}</b><br><span style="color:var(--muted);font-size:0.78rem">${esc(g.pillar)}</span></td>
+    <td><b>${esc(g.question_to_answer)}</b><div style="color:var(--muted);font-size:0.8rem;margin-top:4px">${esc(g.why_it_matters)}</div></td>
+    <td>${esc(g.suggested_simulation)}</td>
+    <td><span class="badge b-sim">${esc(g.est_runtime_local)}</span></td>
+  </tr>`).join("");
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="section-box">
+      <h2>🧪 Insufficient Data — Suggested Simulations to Run Next</h2>
+      <p style="color:var(--muted);font-size:0.88rem;margin-top:0">Where Effective Paths math and live gameplay leave uncertainty, run these targeted local ($0.00) 120 FPS simulations to update the Resource Plan Data spreadsheet.</p>
+      <table>
+        <thead><tr><th>Priority</th><th>Currency / Pillar</th><th>Open Decision &amp; Why</th><th>Suggested Simulation Batch</th><th>Local Est.</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderMain() {
+  if (activeCurrency === "__gaps__") {
+    renderGapsView();
+    return;
+  }
+  document.getElementById("filterBar").style.display = "flex";
+  const inc = (SHEET_DATA.Incomes_Profile || []).find(x => x.currency_id === activeCurrency);
+  if (!inc) return;
+
+  const plans = (SHEET_DATA.Spending_Plan || []).filter(r => r.currency_id === activeCurrency);
+  const timelines = (SHEET_DATA.Timelines || []).filter(r => r.currency_id === activeCurrency);
+  const gaps = (SHEET_DATA.Sim_Gaps || []).filter(r => r.currency_id === activeCurrency);
+
+  let html = `
+    <div class="income-grid">
+      <div class="stat-card"><div class="stat-label">Current Balance</div><div class="stat-val">${esc(inc.current_balance)}</div></div>
+      <div class="stat-card"><div class="stat-label">Est. Weekly Income</div><div class="stat-val">${esc(inc.weekly_income)}</div></div>
+      <div class="stat-card"><div class="stat-label">Next 2 Weeks Budget</div><div class="stat-val" style="color:var(--accent)">${esc(inc.budget_2w)}</div></div>
+      <div class="stat-card"><div class="stat-label">1 Month Budget</div><div class="stat-val" style="color:var(--green)">${esc(inc.budget_1m)}</div></div>
+      <div class="stat-card"><div class="stat-label">3 Month Budget</div><div class="stat-val" style="color:var(--purple)">${esc(inc.budget_3m)}</div></div>
+    </div>
+    <div class="income-note">
+      <b>Income Basis:</b> ${esc(inc.income_breakdown)}<br>
+      <b>Current Status:</b> ${esc(inc.status_note)}
+    </div>
+    <div class="pillars-grid">
+  `;
+
+  for (const p of PILLARS) {
+    const pRows = plans.filter(r => r.pillar === p.key);
+    const isNA = pRows.length === 0 || (pRows.length === 1 && (pRows[0].action.startsWith("N/A") || pRows[0].source_tag === "N/A"));
+    const filtered = pRows.filter(r => matchesHorizon(r.window));
+
+    html += `<div class="pillar-card ${isNA ? "is-na" : ""}">
+      <div class="pillar-hdr">
+        <div class="pillar-title">${p.icon} ${esc(p.title)}</div>
+        <span class="badge ${isNA ? "b-na" : "b-win"}">${isNA ? "N/A" : filtered.length + " step(s)"}</span>
+      </div>`;
+
+    if (isNA) {
+      const note = pRows[0] ? pRows[0].rationale : "Negligible or no direct effect for this currency.";
+      html += `<div class="na-box"><span class="na-tag">N/A</span>${esc(note)}</div>`;
+    } else if (filtered.length === 0) {
+      html += `<div class="na-box">No ${activeHorizon} actions scheduled — switch to <b>All Horizons</b> to view later steps.</div>`;
+    } else {
+      for (const r of filtered) {
+        html += `<div class="step-item">
+          <div class="step-top">
+            <div class="step-action">#${esc(r.priority)} ${esc(r.action)}</div>
+            <div class="step-badges">
+              <span class="badge b-cost">${esc(r.cost)}</span>
+              <span class="badge b-win">${esc(r.window)}</span>
+              <span class="badge ${tagClass(r.source_tag)}">${esc(r.source_tag)}</span>
+            </div>
+          </div>
+          <div class="step-impact">↳ ${esc(r.expected_impact)}</div>
+          <div class="step-rationale">${esc(r.rationale)}</div>
+        </div>`;
+      }
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  // Timeline table
+  if (timelines.length) {
+    html += `<div class="section-box">
+      <h2>🗓️ ${esc(inc.icon)} ${esc(inc.currency_name)} — 2-Week to 3-Month Spending Timeline</h2>
+      <table>
+        <thead><tr><th>Horizon</th><th>Est. Available</th><th>Planned Spending Path</th><th>Est. Cost</th><th>Buffer</th><th>Primary Goal</th></tr></thead>
+        <tbody>
+          ${timelines.map(t => `<tr>
+            <td><b>${esc(t.horizon)}</b></td>
+            <td style="color:var(--accent);font-weight:600">${esc(t.est_available)}</td>
+            <td>${esc(t.planned_actions)}</td>
+            <td><span class="badge b-cost">${esc(t.est_cost)}</span></td>
+            <td>${esc(t.remaining_buffer)}</td>
+            <td style="color:var(--green)">${esc(t.primary_goal)}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  // Currency-specific simulation gaps
+  if (gaps.length) {
+    html += `<div class="section-box" style="border-color:rgba(251,113,133,0.4)">
+      <h2>🧪 Insufficient Data for ${esc(inc.currency_name)} — Recommended Simulations</h2>
+      <table>
+        <thead><tr><th>Priority</th><th>Pillar</th><th>Open Question</th><th>Recommended Simulation</th><th>Local Est.</th></tr></thead>
+        <tbody>
+          ${gaps.map(g => `<tr>
+            <td><span class="prio-${esc(g.priority)}">${esc(g.priority)}</span></td>
+            <td>${esc(g.pillar)}</td>
+            <td><b>${esc(g.question_to_answer)}</b><div style="color:var(--muted);font-size:0.8rem">${esc(g.why_it_matters)}</div></td>
+            <td>${esc(g.suggested_simulation)}</td>
+            <td><span class="badge b-sim">${esc(g.est_runtime_local)}</span></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  document.getElementById("appMain").innerHTML = html;
+}
+
+function renderAudit() {
+  const rows = SHEET_DATA.Source_Audit || [];
+  document.getElementById("auditTable").innerHTML = `
+    <thead><tr><th>Source</th><th>Date / Version</th><th>Key Data Used</th><th>Drive ID / Local Path</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td><b>${esc(r.source_name)}</b></td>
+      <td>${esc(r.version_or_date)}</td>
+      <td>${esc(r.key_data_extracted)}</td>
+      <td style="font-family:monospace;font-size:0.78rem;color:var(--muted)">${esc(r.drive_id_or_path)}</td>
+    </tr>`).join("")}</tbody>`;
+}
+
+document.querySelectorAll(".h-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".h-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeHorizon = btn.dataset.h;
+    renderMain();
+  });
+});
+
+renderCurrencyBar();
+renderMain();
+renderAudit();
+</script>
+</body>
+</html>
