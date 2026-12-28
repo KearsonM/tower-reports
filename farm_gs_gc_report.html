@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>The Tower — Farming Coins &amp; Cells Report</title>
+<style>
+  :root { --bg:#0b1120; --card:#111827; --card2:#162033; --border:#24324a; --text:#e5e7eb; --muted:#94a3b8; --accent:#38bdf8; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+  .wrap { max-width:1440px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:20px; }
+  h1 { margin:0; font-size:1.6rem; color:#f8fafc; }
+  h2 { margin:0 0 8px; font-size:1.2rem; color:#f8fafc; }
+  .muted { color:var(--muted); font-size:0.88rem; margin:4px 0 0; }
+  .pill { display:inline-block; padding:6px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; }
+  .pill.live { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
+  .pill.done { background:rgba(52,211,153,0.16); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { background:linear-gradient(145deg,#111c33,#162033); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .kpi-lbl { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+  .kpi-val { font-size:1.35rem; font-weight:800; color:#f8fafc; margin:6px 0 4px; }
+  .kpi-sub { font-size:0.8rem; color:var(--muted); }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
+  .btn { background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 12px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+  .btn:hover, .btn.active { border-color:var(--accent); color:#7dd3fc; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+  th, td { padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
+  tr.base-row { background:rgba(56,189,248,0.08); }
+  tr:hover { background:rgba(255,255,255,0.03); }
+  .subnote { font-size:0.75rem; color:var(--muted); margin-top:3px; line-height:1.35; }
+  .pos { color:var(--green); font-weight:700; }
+  .neg { color:var(--red); font-weight:700; }
+  .neu { color:var(--muted); }
+  .roi { font-size:0.8rem; white-space:nowrap; color:#cbd5e1; }
+  .badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:0.74rem; font-weight:700; white-space:nowrap; }
+  .badge.pass { background:rgba(52,211,153,0.16); color:#6ee7b7; border:1px solid rgba(52,211,153,0.35); }
+  .badge.pass-hi { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); }
+  .badge.warn { background:rgba(251,191,36,0.16); color:#fcd34d; border:1px solid rgba(251,191,36,0.35); }
+  .err-panel { border-color:rgba(248,113,113,0.45); }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🌾 The Tower — Farming Coins &amp; Cells Simulator Report</h1>
+      <p class="muted">Save: 12/18 (`farm` preset, Auto-Pick seeded perks, paired RNG seeds, In-Run Upgrades ON) · Hard KPI Floor: ≥ 1.075M Cells/day (3×5x + 2×4x labs)</p>
+    </div>
+    <div><span class="pill done">✅ BATCH COMPLETE: 10 OK / 10 total · Local 120/60 FPS ($0.00 Cloud)</span></div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-lbl">Baseline (T14 PC Main 120 FPS)</div>
+      <div class="kpi-val">488.71 T/hr</div>
+      <div class="kpi-sub">68,937 Cells/hr (1.65M/day) · W8,500</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Top Coins / Hour (120 FPS)</div>
+      <div class="kpi-val">545.36 T/hr</div>
+      <div class="kpi-sub">Jan 11 Banner Check: Ancestral Gilded Sniper (40%, Range OFF) + IT/BHD</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Top Cells / Hour (120 FPS)</div>
+      <div class="kpi-val">70,096 /hr</div>
+      <div class="kpi-sub">Jan 11 Banner Check: Ancestral Gilded Sniper (40%, Range OFF) + IT/BHD</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Cloud Spend (Dec MTD)</div>
+      <div class="kpi-val">$2.30 / $10.00</div>
+      <div class="kpi-sub">This farming batch: $0.00 (100% Local) · $7.70 left</div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>📊 120 FPS Farming Matrix — Ranked Investments &amp; MVN / Tier Comparisons</h2>
+    <div class="controls">
+      <button class="btn active" onclick="sortTable('coins', this)">Sort: Coins/hr ↓</button>
+      <button class="btn" onclick="sortTable('cells', this)">Sort: Cells/hr ↓</button>
+      <button class="btn" onclick="sortTable('wave', this)">Sort: Waves ↓</button>
+      <button class="btn" onclick="sortTable('stones', this)">Sort: Stone Cost ↑</button>
+    </div>
+    <div class="table-wrap">
+      <table id="farm-table">
+        <thead>
+          <tr>
+            <th>Investment / Setup</th>
+            <th>Tier</th>
+            <th>CF</th>
+            <th>Stones</th>
+            <th>Coins / Hr</th>
+            <th>Cells / Hr &amp; Day</th>
+            <th>Lab Floor</th>
+            <th>Waves (Hrs)</th>
+            <th>Rerolls</th>
+            <th>ROI / 100 St</th>
+            <th>Killed By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class='' data-coins='545.36' data-cells='70096.0' data-wave='8499.0' data-stones='0'><td><b>Jan 11 Banner Check: Ancestral Gilded Sniper (40%, Range OFF) + IT/BHD</b><div class='subnote'>Part 1: Gilded Sniper · Tests upgrading owned Gilded Sniper Mythic+ (30%) -&gt; Ancestral (40%) (~16.8K Gems avg on Jan 11 Cannon Banner).</div></td><td>T14</td><td>ON</td><td>0</td><td><b>545.36 T/hr</b><div class='subnote'><span class="pos">+11.6%</span></div></td><td><b>70,096 /hr</b><div class='subnote'>1.68M/day · <span class="pos">+1.7%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>8,499<div class='subnote'>8499–8499 (8.79h)</div></td><td>7,079/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='528.66' data-cells='68949.0' data-wave='8498.0' data-stones='0'><td><b>0-Gem Swap: Owned Gilded Sniper Mythic+ (30%, Range Rerolled OFF) + IT/BHD</b><div class='subnote'>Part 1: Gilded Sniper · Uses your ALREADY OWNED Gilded Sniper Mythic+ (30% chance to apply active GB/BH/DW/EO# bonus outside zone) with Attack Range sub removed!</div></td><td>T14</td><td>ON</td><td>0</td><td><b>528.66 T/hr</b><div class='subnote'><span class="pos">+8.2%</span></div></td><td><b>68,949 /hr</b><div class='subnote'>1.65M/day · <span class="neu">+0.0%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>8,498<div class='subnote'>8498–8498 (8.79h)</div></td><td>6,908/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='523.17' data-cells='67414.0' data-wave='7403.0' data-stones='0'><td><b>0-Gem / 0-Stone Ceiling: Owned Gilded Sniper Myth+ + Singularity Harness / BHD Assist</b><div class='subnote'>Part 1: Gilded Sniper · Stacks your owned Gilded Sniper Myth+ (30%, no Range sub) + Singularity Harness Anc (+56% GB area) + BHD Epic Assist + CF ON!</div></td><td>T14</td><td>ON</td><td>0</td><td><b>523.17 T/hr</b><div class='subnote'><span class="pos">+7.1%</span></div></td><td><b>67,414 /hr</b><div class='subnote'>1.62M/day · <span class="neg">-2.2%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>7,403<div class='subnote'>7403–7403 (7.46h)</div></td><td>6,539/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='494.68' data-cells='47596.0' data-wave='3736.0' data-stones='3282'><td><b>Endgame GC Goal (T15): MVN 75s + DimCore Anc Assist + BHD Anc + ST#9/Dmg#9/DM#9</b><div class='subnote'>Part 2: GC Transition · Endgame GC Farming milestone: T15 with MVN 75.00s Exact Sync + Anc DimCore Assist + Anc BHD Main / SH Assist + ACP + ST#9 + Dmg#9 + DM#9.</div></td><td>T15</td><td>ON</td><td>3,282</td><td><b>494.68 T/hr</b><div class='subnote'><span class="pos">+1.2%</span></div></td><td><b>47,596 /hr</b><div class='subnote'>1.14M/day · <span class="neg">-31.0%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>3,736<div class='subnote'>3736–3736 (2.85h)</div></td><td>6,123/hr</td><td class='roi'>+0.04% C / -0.94% Cl</td><td>Boss (Melee) ×1</td></tr><tr class='base-row' data-coins='488.71' data-cells='68937.0' data-wave='8500.0' data-stones='0'><td><b>Live Hybrid Baseline (T14, CF ON, CL OFF): AS Anc + OA 2* + IT/BHD Assist + PrimCol</b><div class='subnote'>Part 1: Gilded Sniper · Current live T14 Hybrid eHP baseline with newly unlocked Gen Assist (IT Main + BHD Epic Lv41), ST# Lv 5, Dmg# Lv 1, CF ON, CL OFF.</div></td><td>T14</td><td>ON</td><td>0</td><td><b>488.71 T/hr</b><div class='subnote'><span class="neu">0.0%</span></div></td><td><b>68,937 /hr</b><div class='subnote'>1.65M/day · <span class="neu">0.0%</span></div></td><td><span class="badge pass-hi">4×5x + 1×4x</span></td><td>8,500<div class='subnote'>8500–8500 (8.79h)</div></td><td>7,181/hr</td><td class='roi'>0 St</td><td>Scatter Child (Melee) ×1</td></tr><tr class='' data-coins='325.62' data-cells='47496.0' data-wave='7771.0' data-stones='0'><td><b>GC Stage 1 (T14, ~2-3 Wks): ST# Lv9 + Dmg# Lv9 (ACP + AS + IT/BHD + PrimCol/DimCore)</b><div class='subnote'>Part 2: GC Transition · True GC farm (GC Perks banning -50% Tower Dmg + taking -50% Enemy HP/-40% Speed; GC Cards swapping HP/Regen/Def/Nuke/Net -&gt; Dmg/AS/ST/Zerk/ES).</div></td><td>T14</td><td>ON</td><td>0</td><td><b>325.62 T/hr</b><div class='subnote'><span class="neg">-33.4%</span></div></td><td><b>47,496 /hr</b><div class='subnote'>1.14M/day · <span class="neg">-31.1%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>7,771<div class='subnote'>7771–7771 (7.92h)</div></td><td>6,327/hr</td><td class='roi'>0 St</td><td>Ray Beam ×1</td></tr><tr class='' data-coins='235.74' data-cells='45460.0' data-wave='8438.0' data-stones='0'><td><b>GC Stage 2 (T14 + Jan 4 Banner): Anc DimCore Main + PrimCol Assist (ST#9 + Dmg#9)</b><div class='subnote'>Part 2: GC Transition · T14 GC right after Jan 4 Core Banner finishes Ancestral Dimension Core (20x Shock stacks, core_gc substats!) + PrimCol Epic Assist + ACP + ST#9 + Dmg#9.</div></td><td>T14</td><td>ON</td><td>0</td><td><b>235.74 T/hr</b><div class='subnote'><span class="neg">-51.8%</span></div></td><td><b>45,460 /hr</b><div class='subnote'>1.09M/day · <span class="neg">-34.1%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>8,438<div class='subnote'>8438–8438 (8.73h)</div></td><td>7,024/hr</td><td class='roi'>0 St</td><td>Fast (Melee) ×1</td></tr><tr class='' data-coins='231.91' data-cells='45528.0' data-wave='8856.0' data-stones='1000'><td><b>GC Stage 3 (T14 + 1,000 St DM#): ST#9 + Dmg#9 + Demon Mode# Lv9 + Anc DimCore Main</b><div class='subnote'>Part 2: GC Transition · Adds Demon Mode Mastery Lv 9 (+6x permanent damage!) + Ancestral DimCore Main + ACP Anc on T14 GC.</div></td><td>T14</td><td>ON</td><td>1,000</td><td><b>231.91 T/hr</b><div class='subnote'><span class="neg">-52.5%</span></div></td><td><b>45,528 /hr</b><div class='subnote'>1.09M/day · <span class="neg">-34.0%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>8,856<div class='subnote'>8856–8856 (9.23h)</div></td><td>7,473/hr</td><td class='roi'>-5.25% C / -3.40% Cl</td><td>Ray Beam ×1</td></tr><tr class='' data-coins='204.93' data-cells='47950.0' data-wave='5846.0' data-stones='0'><td><b>GC Tier 15 (No DM#): ST#9 + Dmg#9 + Anc DimCore Main + ACP + IT/BHD</b><div class='subnote'>Part 2: GC Transition · Tests jumping straight to Tier 15 GC once ST#9 + Dmg#9 + Jan 4 Anc DimCore finish (0 extra Stones!).</div></td><td>T15</td><td>ON</td><td>0</td><td><b>204.93 T/hr</b><div class='subnote'><span class="neg">-58.1%</span></div></td><td><b>47,950 /hr</b><div class='subnote'>1.15M/day · <span class="neg">-30.4%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>5,846<div class='subnote'>5846–5846 (5.59h)</div></td><td>7,898/hr</td><td class='roi'>0 St</td><td>Fast (Melee) ×1</td></tr><tr class='' data-coins='197.6' data-cells='49138.0' data-wave='6219.0' data-stones='1000'><td><b>GC Tier 15 (+1,000 St DM#): ST#9 + Dmg#9 + DM# Lv9 + Anc DimCore Main + ACP</b><div class='subnote'>Part 2: GC Transition · Tier 15 GC with full Damage Trinity (ST#9 + Dmg#9 + DM#9) + Anc DimCore Main + ACP Anc.</div></td><td>T15</td><td>ON</td><td>1,000</td><td><b>197.60 T/hr</b><div class='subnote'><span class="neg">-59.6%</span></div></td><td><b>49,138 /hr</b><div class='subnote'>1.18M/day · <span class="neg">-28.7%</span></div></td><td><span class="badge pass">✓ 3×5x + 2×4x</span></td><td>6,219<div class='subnote'>6219–6219 (6.05h)</div></td><td>7,564/hr</td><td class='roi'>-5.96% C / -2.87% Cl</td><td>Fast (Melee) ×1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  
+  
+
+  <footer>Updated Dec 28, 2026 07:32:26 PM · Generated by mytower.app headless local runner (120 FPS &amp; 60 FPS)</footer>
+</div>
+<script>
+function sortTable(key, btn) {
+  document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const tbody = document.querySelector('#farm-table tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr[data-coins]'));
+  rows.sort((a, b) => {
+    const va = parseFloat(a.dataset[key] || 0);
+    const vb = parseFloat(b.dataset[key] || 0);
+    return key === 'stones' ? va - vb : vb - va;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+</script>
+</body>
+</html>
